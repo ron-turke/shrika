@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>שריקה</title>
+<meta name="claude:search" content="שריקה: אפליקציית תרגול בעברית למבחן חוקת כדורסל, עם 180 שאלות כן/לא. בוחרים משחקון: סימולציית מבחן, מרוץ נגד השעון, שלוש פסילות, החלקת קלפים, תרגול לפי נושא וחזרה על טעויות. עיצוב של אולם כדורסל בלילה עם זרקורים ופרקט כתום. Basketball rules quiz for referees, flashcards, trivia.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#140d12">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="שריקה">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Karantina:wght@400;700&display=swap">
+<style>
+:root{color-scheme:dark;--night:#140d12;--hall:#23161d;--rail:#3a2630;--wood:#e2762b;--wood2:#b9531b;--light:#ffe9c9;--ink:#fff6ea;--soft:#cdb8ad;--card:#fff4e3;--cink:#24161a;--ok:#1d7a6d;--okl:#7fdccb;--no:#b32b34;--nol:#ff9d98;--d:'Karantina','Arial Narrow',sans-serif}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--night);color:var(--ink);font:17px/1.5 'Assistant',Arial,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:start;touch-action:manipulation}
+button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--light);outline-offset:3px}
+h1,h2,h3,p{margin:0}h1,h2,h3{font-family:var(--d);font-weight:700;line-height:1}
+#app{min-height:100%;max-width:620px;margin:auto;padding:0 18px calc(28px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
+.hero{position:relative;margin:0 -18px;height:min(47vh,400px);min-height:310px;overflow:hidden}
+.hero svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.hero div{position:absolute;inset-inline:18px;top:calc(16px + env(safe-area-inset-top))}
+.hero h1{font-size:76px;line-height:.85}
+.hero p{font-size:17px;color:var(--light)}
+.seen{display:flex;align-items:center;gap:14px;margin:18px 0 20px}
+.seen b{font:700 44px/1 var(--d)}.seen span{flex:1;font-size:15px;color:var(--soft)}
+.bar{height:8px;border-radius:8px;background:var(--rail);overflow:hidden;margin-top:5px}.bar i{display:block;height:100%;background:var(--wood);border-radius:8px}
+.resume,.exam{display:block;width:100%;border-radius:22px;padding:20px;margin-bottom:12px}
+.exam{background:var(--wood);color:#210f08;position:relative;overflow:hidden}
+.exam h2{font-size:40px}.exam p{font-weight:600;max-width:72%}
+.exam svg{position:absolute;left:-18px;bottom:-34px;width:132px}
+.resume{background:var(--light);color:var(--cink);font-weight:700;padding:15px 20px}
+.games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.games button{background:var(--hall);border-radius:22px;padding:16px;min-height:150px;display:flex;flex-direction:column}
+.games svg{width:40px;height:40px;margin-bottom:auto;color:var(--wood)}
+.games h3{font-size:29px;margin-top:14px}.games p{font-size:15px;line-height:1.35;color:var(--soft)}
+.links{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.btn{min-height:54px;border-radius:16px;padding:12px 18px;font-weight:700;text-align:center;background:var(--rail);width:100%}
+.btn.go{background:var(--wood);color:#210f08;font-size:19px}
+.fine{font-size:14px;color:var(--soft);margin-top:20px}
+.top{display:flex;align-items:center;gap:12px;padding:calc(12px + env(safe-area-inset-top)) 0 12px;position:sticky;top:0;background:var(--night);z-index:3}
+.top h2{font-size:32px;flex:1}.ic{width:44px;height:44px;border-radius:50%;background:var(--hall);display:grid;place-items:center;flex:none}.ic svg{width:22px}
+.clock{font:700 38px/1 var(--d);color:var(--light);direction:ltr;font-variant-numeric:tabular-nums}.clock.low{color:var(--nol)}
+.lives{display:flex;gap:7px}.lives i{width:17px;height:25px;border-radius:4px;background:var(--no)}.lives i.off{background:none;box-shadow:inset 0 0 0 2px #8a6a70}
+.play{flex:1;display:flex;flex-direction:column;position:relative}
+.play::before{content:"";position:fixed;inset:0;background:conic-gradient(from 152deg at 50% -60px,#0000 0,#ffe9c91f 9deg,#ffe9c924 28deg,#ffe9c91f 47deg,#0000 56deg);pointer-events:none}
+.stage{flex:1;display:flex;flex-direction:column;justify-content:center;position:relative;padding:10px 0 18px}
+.q{position:relative;background:var(--card);color:var(--cink);border-radius:26px;padding:22px 22px 26px;box-shadow:0 18px 0 -8px #0006}
+.q small,.rev small{display:flex;justify-content:space-between;font-size:14px;font-weight:600;color:#8a4a20;margin-bottom:10px}
+.q p{font-size:20px;line-height:1.5;font-weight:600;text-wrap:pretty}.q.long p{font-size:18px}
+.swipe .q{touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}
+.under{position:absolute;inset:0;background:#d9b792;border-radius:26px;transform:translateY(14px) scale(.94);z-index:0}
+.wrap{position:relative}.wrap .q{z-index:1}
+.stamp{position:absolute;top:44%;font:700 74px/1 var(--d);padding:4px 18px;border-radius:14px;opacity:0;color:#fff;pointer-events:none}.stamp.y{left:22px;background:var(--ok);rotate:7deg}.stamp.n{right:22px;background:var(--no);rotate:-7deg}
+.yn{display:grid;grid-template-columns:1fr 1fr;gap:12px;position:sticky;bottom:calc(14px + env(safe-area-inset-bottom));z-index:2}
+.yn button{height:78px;border-radius:22px;text-align:center;font:700 46px/1 var(--d);background:var(--hall);box-shadow:inset 0 0 0 2px var(--wood);color:var(--ink)}
+.yn button.on,.yn button:active{background:var(--wood);color:#210f08}
+.hint{text-align:center;font-size:15px;color:var(--soft);margin-bottom:12px}
+.fb{border-radius:22px;padding:18px 20px;margin-top:14px;background:#0f3a35;position:relative}.fb.bad{background:#4d1820}
+.fb h3{font-size:34px;color:var(--okl);margin-bottom:6px}.fb.bad h3{color:var(--nol)}
+.fb em,.rev em{display:block;font-style:normal;font-size:14px;margin-top:8px;opacity:.85}
+.flag{background:#ffe9c922;border-radius:12px;padding:10px 12px;margin-top:12px;font-size:15px}
+.next{position:sticky;bottom:calc(14px + env(safe-area-inset-bottom));z-index:2}
+.nav{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;margin-top:12px}.nav button{min-height:48px;padding:8px}
+.dots{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:8px;margin:14px 0 20px}
+.dots button{height:46px;border-radius:12px;background:var(--hall);text-align:center;font-weight:700}.dots .a{background:var(--wood);color:#210f08}.dots .m{box-shadow:inset 0 0 0 3px var(--light)}
+.score{text-align:center;padding:26px 0 20px}.score b{display:block;font:700 128px/.85 var(--d);color:var(--light)}.score p{font-size:19px;margin-top:10px}
+.row{display:block;width:100%;padding:13px 0;border-bottom:1px solid var(--rail)}.row span{display:flex;justify-content:space-between;gap:12px;font-weight:600}.row small{color:var(--soft);font-weight:400;font-size:15px;white-space:nowrap}
+h2.sec{font-size:32px;margin:26px 0 8px}
+.opts{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 20px}.opts button{min-width:70px;min-height:48px;padding:8px 16px;border-radius:14px;background:var(--hall);font-weight:700;text-align:center}.opts .on{background:var(--light);color:var(--cink)}
+.rev{background:var(--hall);border-radius:18px;margin-bottom:10px;padding:16px 18px}.rev small{color:var(--wood)}.rev summary{cursor:pointer;list-style:none;font-weight:600}.rev summary::-webkit-details-marker{display:none}
+.rev strong{display:block;margin:10px 0 4px}.good{color:var(--okl)}.badt{color:var(--nol)}
+input{width:100%;min-height:50px;border-radius:14px;border:0;background:var(--hall);color:var(--ink);font:inherit;padding:0 16px;margin-bottom:14px}input::placeholder{color:var(--soft)}
+.empty{text-align:center;padding:60px 10px;color:var(--soft)}.empty h2{font-size:40px;color:var(--ink);margin-bottom:8px}
+.push{margin-top:auto;padding-top:20px}
+@media(prefers-reduced-motion:no-preference){.q{animation:in .22s ease-out}.fb{animation:in .2s ease-out}@keyframes in{from{opacity:0;transform:translateY(10px)}}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script src="questions.js"></script>
+<script>
+{
+const B=window.BANK,byId=Object.fromEntries(B.map(q=>[q.id,q])),app=document.getElementById('app');
+const T={clock:'שעון הקליעה',tech:'עבירות טכניות ותגרות',back:'תחום אחורי ו-8 שניות',contact:'עבירות מגע',time:'פסקי זמן וחילופים',arrow:'כדור ביניים והחץ',dribble:'צעדים, כדרור ו-3 שניות',throw:'הכנסת כדור',shot:'זריקה ומעוף הכדור',ft:'זריקות עונשין',team:'קבוצות, מאמנים ופציעות',out:'מחוץ לתחום'};
+const G={exam:'סימולציית מבחן',race:'מרוץ נגד השעון',three:'שלוש פסילות',swipe:'החלקת קלפים',topic:'תרגול לפי נושא',fix:'חזרה על טעויות'};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const yn=a=>a?'כן':'לא',pct=(a,b)=>b?Math.round(a/b*100):0;
+const I={
+race:'<circle cx="20" cy="23" r="13"/><path d="M20 23v-7M16 4h8M20 4v6M31 11l3-3"/>',
+three:'<rect x="4" y="9" width="9" height="22" rx="2"/><rect x="16" y="9" width="9" height="22" rx="2"/><path d="M29 13l8 14M37 13l-8 14"/>',
+swipe:'<rect x="12" y="7" width="18" height="26" rx="4" transform="rotate(9 21 20)"/><path d="M8 11 4 31"/>',
+topic:'<path d="M5 6h30v28H5zM5 20h30M20 6v28"/><circle cx="20" cy="20" r="5"/>',
+fix:'<path d="M9 14a14 14 0 1 1-2 10M9 5v9h9"/>',
+back:'<path d="M9 5l7 7-7 7"/>',x:'<path d="M5 5l14 14M19 5 5 19"/>'};
+const ico=(n,s=40)=>`<svg viewBox="0 0 ${s} ${s}" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
+
+/* saved progress: st[id]=[seen,right,lastRight,rightInRowSinceMiss,missed,time] */
+const KEY='shrika1';let D={st:{},run:null,opt:{n:30,min:45,race:180}};
+try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.st)D={...D,...x,opt:{...D.opt,...x.opt}}}catch(e){}
+let cloud=null,cT;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}if(cloud){clearTimeout(cT);cT=setTimeout(()=>cloud.set({st:JSON.stringify(D.st)}).catch(()=>{}),1500)}};
+const mark=(id,ok)=>{const s=D.st[id]||[0,0,0,0,0,0];s[0]++;if(ok){s[1]++;s[3]++;if(s[3]>=2)s[4]=0}else{s[3]=0;s[4]=1}s[2]=ok?1:0;s[5]=Date.now();D.st[id]=s};
+const missed=()=>B.filter(q=>D.st[q.id]?.[4]);
+const mix=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+/* unseen first, then questions last answered wrong, then the rest */
+const pick=(L,n)=>{const w=q=>{const s=D.st[q.id];return!s?0:s[4]?1:2};return mix(L).sort((a,b)=>w(a)-w(b)).slice(0,n)};
+
+let V={v:'home'};
+const go=v=>{V=v;draw();scrollTo(0,0)};
+const start=(g,list,x={})=>{D.run={g,ids:list.map(q=>q.id),i:0,ans:{},left:0,flags:[],...x};save();go({v:'play'})};
+const begin=(g,t)=>{
+ if(g==='exam')start(g,mix(pick(B,D.opt.n)),{left:D.opt.min*60});
+ else if(g==='race')start(g,pick(B,180),{left:D.opt.race});
+ else if(g==='three'||g==='swipe')start(g,pick(B,180));
+ else if(g==='topic')start(g,pick(B.filter(q=>q.t===t),180),{t});
+ else if(g==='fix')start(g,mix(missed()));
+};
+const quiet=g=>g==='exam'||g==='race';
+const answer=a=>{const r=D.run;if(!r)return;const id=r.ids[r.i];
+ if(r.g==='exam'){r.ans[id]=a;save();if(r.i<r.ids.length-1)r.i++;else return go({v:'sheet'});return go({v:'play'})}
+ if(id in r.ans)return;
+ r.ans[id]=a;mark(id,a===byId[id].a);
+ if(r.g==='race'){r.i++;if(r.i>=r.ids.length)return finish();save();return go({v:'play'})}
+ save();draw();app.querySelector('.fb')?.scrollIntoView({block:'nearest',behavior:'smooth'})};
+const wrongs=r=>r.ids.filter(id=>id in r.ans&&r.ans[id]!==byId[id].a);
+const next=()=>{const r=D.run;if(r.g==='three'&&wrongs(r).length>=3||r.i>=r.ids.length-1)return finish();r.i++;save();go({v:'play'})};
+const finish=()=>{const r=D.run;if(!r)return;if(r.g==='exam')for(const id of r.ids)if(id in r.ans)mark(id,r.ans[id]===byId[id].a);D.run=null;save();go({v:'end',r})};
+
+const mmss=s=>{s=Math.max(0,Math.ceil(s));return(s/60|0)+':'+String(s%60).padStart(2,'0')};
+let last=0;
+setInterval(()=>{const n=performance.now(),d=Math.min(1.5,(n-last)/1000);last=n;const r=D.run;
+ if(document.hidden||!r||!quiet(r.g)||V.v!=='play'&&V.v!=='sheet')return;
+ r.left-=d;const c=document.getElementById('clock');if(c){c.textContent=mmss(r.left);c.classList.toggle('low',r.left<=(r.g==='race'?20:300))}
+ if(r.left<=0)finish();else if((r.left|0)%5===0)try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}},250);
+
+const explain=q=>`<p>${esc(q.e)}</p>${q.r?`<em>${esc(q.r)}</em>`:''}${q.tmp?'<em>הסבר זמני שאינו מהבנק, עד שיוכן הסבר לפי חוקת FIBA 2026.</em>':''}${q.f?`<div class="flag">שים לב: ${esc(q.f)}</div>`:''}`;
+const top=(t,b='home',x='')=>`<header class="top"><button class="ic" data-go="${b}" aria-label="חזרה">${ico('back',24)}</button><h2>${t}</h2>${x}</header>`;
+const review=(ids,r)=>ids.map(id=>{const q=byId[id],a=r?.ans[id];return`<details class="rev"><summary><small><span>שאלה ${id}</span><span>${T[q.t]}</span></small>${esc(q.q)}</summary><strong class="good">התשובה: ${yn(q.a)}${r?a===undefined?' · לא ענית':` · ענית ${yn(a)}`:''}</strong>${explain(q)}</details>`}).join('');
+const topics=btn=>Object.keys(T).map(t=>{const L=B.filter(q=>q.t===t);let s=0,n=0,k=0;for(const q of L){const x=D.st[q.id];if(x){k++;n+=x[0];s+=x[1]}}
+ return`<${btn?'button data-topic="'+t+'"':'div'} class="row"><span>${T[t]}<small>${n?pct(s,n)+'% הצלחה · ':''}${k} מתוך ${L.length}</small></span><div class="bar"><i style="width:${n?pct(s,n):0}%"></i></div></${btn?'button':'div'}>`}).join('');
+
+const HERO=`<svg viewBox="82 0 400 400" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><defs>
+<linearGradient id="w" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#7a3413"/><stop offset=".45" stop-color="#d96a24"/><stop offset="1" stop-color="#f08a3a"/></linearGradient>
+<linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffe9c9" stop-opacity=".5"/><stop offset="1" stop-color="#ffe9c9" stop-opacity="0"/></linearGradient>
+<linearGradient id="h" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#140d12"/><stop offset="1" stop-color="#3b2029"/></linearGradient>
+<radialGradient id="p"><stop stop-color="#fff0d4" stop-opacity=".75"/><stop offset="1" stop-color="#ffb066" stop-opacity="0"/></radialGradient></defs>
+<path fill="url(#h)" d="M-400 -300h1400v590H-400z"/>
+<path fill="#2c1820" d="M-400 200q600 50 1400 0v90H-400z"/><path fill="#22131a" d="M-400 226q600 50 1400 0v70H-400z"/>
+<g fill="#4b2b34">${Array.from({length:120},(_,i)=>`<circle cx="${(i*37)%1200-296}" cy="${234+(i%3)*17+(i*7)%5}" r="5"/>`).join('')}</g>
+<path fill="url(#w)" d="M-400 284h1400v116H-400z"/>
+<g stroke="#8d3f16" stroke-opacity=".45">${Array.from({length:41},(_,i)=>`<path d="M${200+(i-20)*26} 284 ${200+(i-20)*74} 400"/>`).join('')}</g>
+<ellipse cx="200" cy="352" rx="190" ry="44" fill="url(#p)"/>
+<g fill="none" stroke="#fff4e3" stroke-width="3.5"><path d="M158 292h84l44 74H114z"/><ellipse cx="200" cy="366" rx="86" ry="24"/><path d="M52 292Q40 392 200 396T348 292"/></g>
+<path fill="#0d080b" d="M193 176h14v116h-14z"/><path fill="#0d080b" d="M176 288h48v8h-48z"/>
+<path fill="#fff4e3" d="M136 112h128v82H136z"/><path fill="#e6cfb4" d="M136 186h128v8H136z"/><path fill="none" stroke="#e2762b" stroke-width="4" d="M178 146h44v34h-44z"/>
+<g fill="none" stroke="#fff" stroke-width="1.8" opacity=".9"><path d="M177 189l9 40M187 191l6 40M200 192v40M213 191l-6 40M223 189l-9 40M179 201l34 30M221 201l-34 30M184 217l26-26M216 217l-26-26"/></g>
+<ellipse cx="200" cy="189" rx="24" ry="6" fill="none" stroke="#ff5a1f" stroke-width="5"/>
+<path fill="url(#b)" d="M40 20h22L190 352H10z"/><path fill="url(#b)" d="M398 20h22l60 332H280z"/>
+<g fill="#0a0608"><path d="M-400 10h1400v7H-400z"/><path d="M28 10h46v14H28zM386 10h46v14h-46z"/></g><g fill="#fff6dd"><path d="M33 20h36v6H33zM391 20h36v6h-36z"/></g>
+</svg>`;
+const BALL='<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#b9531b"/><path d="M50 2v96M2 50h96M17 16q26 34 0 68M83 16q-26 34 0 68" fill="none" stroke="#e2762b" stroke-width="5"/></svg>';
+
+const views={
+home(){const seen=Object.keys(D.st).length,m=missed().length;let n=0,s=0;for(const x of Object.values(D.st)){n+=x[0];s+=x[1]}
+ const c=(g,p)=>`<button data-game="${g}">${ico(g)}<h3>${G[g]}</h3><p>${p}</p></button>`;
+ return`<section class="hero">${HERO}<div><h1>שריקה</h1><p>מתכוננים למבחן החוקה</p></div></section>
+<div class="seen"><b>${seen}/180</b><span>שאלות שכבר פגשת${n?` · ${pct(s,n)}% הצלחה`:''}<div class="bar"><i style="width:${seen/1.8}%"></i></div></span></div>
+${D.run?`<button class="resume" data-go="play">להמשיך: ${G[D.run.g]}${D.run.g==='topic'?', '+T[D.run.t]:''}</button>`:''}
+<button class="exam" data-go="setexam">${BALL}<h2>סימולציית מבחן</h2><p>${D.opt.n} שאלות, ${D.opt.min} דקות, תוצאה והסברים בסוף</p></button>
+<div class="games">${c('race','כמה תספיק לפני שהשעון נגמר')}${c('three','ממשיכים עד הטעות השלישית')}${c('swipe','ימינה כן, שמאלה לא')}${c('fix',m?m+' שאלות מחכות לתיקון':'טעויות יופיעו כאן')}</div>
+<div class="links"><button class="btn" data-go="topics">תרגול לפי נושא</button><button class="btn" data-go="list">כל השאלות</button></div>
+<p class="fine">השאלות והתשובות מבנק השאלות לעונת 2026/27, בלי שינוי. ההסברים נכתבו בעזרת Claude לפי חוקת FIBA 2026 והפירושים הרשמיים, ואינם מהבנק. ההתקדמות נשמרת במכשיר הזה.</p>`},
+setexam(){const o=(k,L,u)=>`<div class="opts">${L.map(x=>`<button data-opt="${k}:${x}" class="${D.opt[k]===x?'on':''}" aria-pressed="${D.opt[k]===x}">${x}${u}</button>`).join('')}</div>`;
+ return top(G.exam)+`<p>עונים על הכול, אפשר לדלג ולחזור, והתשובות נחשפות רק בסוף.</p><h2 class="sec">מספר שאלות</h2>${o('n',[20,30,50,100],'')}<h2 class="sec">זמן</h2>${o('min',[20,30,45,60,90],' דק׳')}<p class="fine">ברירת המחדל, 30 שאלות ב-45 דקות, היא הערכה. כשיידוע מבנה המבחן האמיתי, בוחרים כאן את המספרים.</p><div class="push"><button class="btn go" data-game="exam">שריקת פתיחה</button></div>`},
+setrace(){return top(G.race)+`<p>שאלה אחרי שאלה, בלי עצירות. התשובות וההסברים מחכים בסוף.</p><h2 class="sec">זמן</h2><div class="opts">${[60,180,300].map(x=>`<button data-opt="race:${x}" class="${D.opt.race===x?'on':''}" aria-pressed="${D.opt.race===x}">${x/60===1?'דקה':x/60+' דקות'}</button>`).join('')}</div><div class="push"><button class="btn go" data-game="race!">להתחיל</button></div>`},
+topics(){return top('תרגול לפי נושא')+`<p>ההסבר מופיע מיד אחרי כל תשובה.</p>${topics(1)}`},
+list(){return top('כל השאלות')+`<input id="find" type="search" placeholder="חיפוש במילה או במספר שאלה" aria-label="חיפוש" value="${esc(V.s||'')}"><div id="res">${found(V.s||'')}</div>`},
+sheet(){const r=D.run;if(!r)return views.home();const k=r.ids.filter(i=>!(i in r.ans)).length;return top('סיכום לפני הגשה','play',`<span class="clock" id="clock">${mmss(r.left)}</span>`)+`<p>${k?`נשארו ${k} שאלות בלי תשובה.`:'ענית על כל השאלות.'} אפשר לחזור לכל שאלה.</p><div class="dots">${r.ids.map((id,i)=>`<button data-i="${i}" class="${id in r.ans?'a':''} ${r.flags.includes(id)?'m':''}" aria-label="שאלה ${i+1}">${i+1}</button>`).join('')}</div><div class="push"><button class="btn go" data-do="finish">להגיש את המבחן</button></div>`},
+play(){const r=D.run;if(!r)return views.home();if(!r.ids.length)return top(G[r.g])+`<div class="empty"><h2>הכול נקי</h2><p>אין כרגע טעויות לתיקון. שאלה שתטעה בה תופיע כאן, ותצא אחרי שתי תשובות נכונות ברצף.</p></div>`;
+ const id=r.ids[r.i],q=byId[id],a=r.ans[id],shown=!quiet(r.g)&&a!==undefined,ok=a===q.a,w=wrongs(r).length;
+ const side=quiet(r.g)?`<span class="clock" id="clock">${mmss(r.left)}</span>`:r.g==='three'?`<span class="lives" role="img" aria-label="${w} מתוך 3 פסילות">${[0,1,2].map(i=>`<i class="${i<w?'':'off'}"></i>`).join('')}</span>`:'';
+ const num=r.g==='exam'||r.g==='topic'||r.g==='fix'?`${r.i+1} מתוך ${r.ids.length}`:`שאלה ${r.i+1}`;
+ return`<div class="play ${r.g==='swipe'&&!shown?'swipe':''}">${top(r.g==='topic'?T[r.t]:G[r.g],'home',side)}
+<div class="stage"><div class="wrap">${r.g==='swipe'&&!shown?'<div class="under"></div>':''}<article class="q ${q.q.length>330?'long':''}"><small><span>${num}</span><span>${T[q.t]}</span></small><p>${esc(q.q)}</p>${r.g==='swipe'?'<span class="stamp y">כן</span><span class="stamp n">לא</span>':''}</article></div>
+${shown?`<div class="fb ${ok?'':'bad'}" role="status"><h3>${ok?'נכון':'לא נכון'}, התשובה היא ${yn(q.a)}</h3>${explain(q)}</div>`:''}</div>
+${shown?`<div class="next"><button class="btn go" data-do="next">${r.g==='three'&&w>=3||r.i>=r.ids.length-1?'לסיכום':'לשאלה הבאה'}</button></div>`:`${r.g==='swipe'?'<p class="hint">מחליקים ימינה לכן, שמאלה ללא, או לוחצים</p>':''}<div class="yn"><button data-a="1" class="${a===1?'on':''}">כן</button><button data-a="0" class="${a===0?'on':''}">לא</button></div>`}
+${r.g==='exam'?`<div class="nav"><button class="btn" data-do="prev" ${r.i?'':'disabled style="opacity:.4"'}>הקודמת</button><button class="btn" data-do="flag" aria-pressed="${r.flags.includes(id)}">${r.flags.includes(id)?'מסומנת':'סימון'}</button><button class="btn" data-do="skip">${r.i<r.ids.length-1?'הבאה':'לסיכום'}</button></div>`:!shown&&r.g!=='exam'&&Object.keys(r.ans).length?`<div class="nav" style="grid-template-columns:1fr"><button class="btn" data-do="finish">לסיים ולראות סיכום</button></div>`:''}</div>`},
+end(){const r=V.r,done=r.ids.filter(i=>i in r.ans),bad=wrongs(r),good=done.length-bad.length,skip=r.g==='exam'?r.ids.filter(i=>!(i in r.ans)):[],tot=r.g==='exam'?r.ids.length:done.length,by={};
+ for(const id of r.g==='exam'?r.ids:done){const x=by[byId[id].t]??=[0,0];x[1]++;if(r.ans[id]===byId[id].a)x[0]++}
+ return top('סיכום')+`<div class="score"><b>${pct(good,tot)}%</b><p>${good} נכונות מתוך ${tot}${skip.length?`, ${skip.length} ללא תשובה`:''}</p></div>
+<button class="btn go" data-again="${r.g}:${r.t||''}">עוד סיבוב</button>
+<h2 class="sec">לפי נושא</h2>${Object.entries(by).sort((a,b)=>a[1][0]/a[1][1]-b[1][0]/b[1][1]).map(([t,x])=>`<div class="row"><span>${T[t]}<small>${x[0]} מתוך ${x[1]}</small></span><div class="bar"><i style="width:${pct(...x)}%"></i></div></div>`).join('')}
+${bad.length+skip.length?`<h2 class="sec">מה לחזור עליו</h2>${review([...bad,...skip],r)}`:tot?'<p class="score">בלי טעויות בסיבוב הזה.</p>':''}`}
+};
+const found=s=>{s=s.trim();const L=B.filter(q=>!s||String(q.id)===s||q.q.includes(s)||T[q.t].includes(s));return L.length?review(L.map(q=>q.id)):'<p class="empty">לא נמצאו שאלות.</p>'};
+const draw=()=>{if((V.v==='play'||V.v==='sheet')&&!D.run)V={v:'home'};app.innerHTML=views[V.v]();if(D.run?.g==='swipe'&&V.v==='play')drag()};
+
+const drag=()=>{const c=app.querySelector('.swipe .q');if(!c)return;let x0=null,y0,dx=0;const[y,n]=c.querySelectorAll('.stamp');
+ c.onpointerdown=e=>{x0=e.clientX;y0=e.clientY;dx=0;c.style.animation='none'};
+ c.onpointermove=e=>{if(x0===null)return;dx=e.clientX-x0;if(Math.abs(dx)<8)return;try{c.setPointerCapture(e.pointerId)}catch(_){}c.style.transform=`translateX(${dx}px) rotate(${dx/22}deg)`;y.style.opacity=Math.min(1,Math.max(0,dx/90));n.style.opacity=Math.min(1,Math.max(0,-dx/90))};
+ c.onpointerup=()=>{if(x0===null)return;x0=null;if(Math.abs(dx)>90)answer(dx>0?1:0);else{c.style.transition='transform .2s';c.style.transform='';y.style.opacity=n.style.opacity=0;setTimeout(()=>c.style.transition='',200)}};
+ c.onpointercancel=()=>{x0=null;c.style.transform='';y.style.opacity=n.style.opacity=0}};
+
+app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset,r=D.run;
+ if(d.go)go({v:d.go});
+ else if(d.game){if(d.game==='race')go({v:'setrace'});else begin(d.game.replace('!',''))}
+ else if(d.topic)begin('topic',d.topic);
+ else if(d.again){const[g,t]=d.again.split(':');begin(g,t)}
+ else if(d.opt){const[k,x]=d.opt.split(':');D.opt[k]=+x;save();draw()}
+ else if(d.a)answer(+d.a);
+ else if(d.i){r.i=+d.i;go({v:'play'})}
+ else if(d.do==='next')next();
+ else if(d.do==='finish')finish();
+ else if(d.do==='prev'){r.i--;go({v:'play'})}
+ else if(d.do==='skip'){if(r.i<r.ids.length-1){r.i++;go({v:'play'})}else go({v:'sheet'})}
+ else if(d.do==='flag'){const id=r.ids[r.i],k=r.flags.indexOf(id);k<0?r.flags.push(id):r.flags.splice(k,1);save();draw()}
+});
+app.addEventListener('input',e=>{if(e.target.id==='find'){V.s=e.target.value;document.getElementById('res').innerHTML=found(V.s)}});
+addEventListener('keydown',e=>{if(V.v!=='play'||e.target.closest('input'))return;if(e.key==='ArrowRight')answer(1);if(e.key==='ArrowLeft')answer(0)});
+
+const hot=window.claude?.hot;
+const boot=d=>{if(d?.V&&views[d.V.v])V=d.V;if(d?.run!==undefined)D.run=d.run;draw()};
+hot?.snapshot?.(()=>({V,run:D.run}));
+hot?.ready?hot.ready(boot):boot(hot?.data);
+
+/* signed-in viewers also keep progress in their private store, so it follows them between devices */
+(async()=>{try{const db=await window.claude?.use?.('db'),user=await window.claude?.use?.('user');if(!db||!user)return;const id=await user.id();if(!id)return;
+ const doc=db.doc('data/users/'+id+'/progress'),s=await doc.get();
+ if(s.exists){const o=JSON.parse(s.data().st||'{}');for(const k in o)if(byId[k]&&(!D.st[k]||o[k][5]>D.st[k][5]))D.st[k]=o[k]}else if(s.metadata?.fromCache)return;
+ cloud=doc;save();if(V.v==='home')draw()}catch(e){}})();
+}
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script>
+</body>
+</html>
