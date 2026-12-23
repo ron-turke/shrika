@@ -42,7 +42,7 @@ h1,h2,h3,p{margin:0}h1,h2,h3{font-family:var(--d);font-weight:700;line-height:1}
 .links{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
 .btn{min-height:54px;border-radius:16px;padding:12px 18px;font-weight:700;text-align:center;background:var(--rail);width:100%}
 .btn.go{background:var(--wood);color:#210f08;font-size:19px}
-.both{grid-column:1/-1}
+.both{grid-column:1/-1}.sound{margin-top:12px;background:none;box-shadow:inset 0 0 0 2px var(--rail)}
 .file{background:var(--hall);border-radius:18px;padding:16px 18px;margin-bottom:10px}.file h3{font:700 18px/1.35 'Assistant',Arial,sans-serif;overflow-wrap:anywhere}.file p{font-size:15px;color:var(--soft);margin:2px 0 12px}
 .file .state{margin:10px 0 0}.file .state:empty{display:none}
 .msg a{color:var(--light);font-weight:700}
@@ -119,6 +119,14 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}if(clo
 const mark=(id,ok)=>{const s=D.st[id]||[0,0,0,0,0,0];s[0]++;if(ok){s[1]++;s[3]++;if(s[3]>=2)s[4]=0}else{s[3]=0;s[4]=1}s[2]=ok?1:0;s[5]=Date.now();D.st[id]=s};
 const missed=()=>B.filter(q=>D.st[q.id]?.[4]);
 const mix=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+/* the sound of a correct answer: a net swish into a warm two-note chime, made on the fly */
+const chime=(A,out,t)=>{const len=A.sampleRate*.26|0,b=A.createBuffer(1,len,A.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/len)**2;
+ const n=A.createBufferSource(),f=A.createBiquadFilter(),g=A.createGain();n.buffer=b;f.type='bandpass';f.Q.value=.9;f.frequency.setValueAtTime(5200,t);f.frequency.exponentialRampToValueAtTime(1500,t+.24);g.gain.value=.3;n.connect(f).connect(g).connect(out);n.start(t);
+ for(const[at,hz,v]of[[.09,659.26,.24],[.19,987.77,.26]])for(const[m,k,dur]of[[1,1,.75],[2,.22,.4],[3,.07,.22]]){const o=A.createOscillator(),e=A.createGain(),s=t+at;o.frequency.value=hz*m;e.gain.setValueAtTime(0,s);e.gain.linearRampToValueAtTime(v*k,s+.008);e.gain.exponentialRampToValueAtTime(.0001,s+dur);o.connect(e).connect(out);o.start(s);o.stop(s+dur+.02)}};
+let AC=null;const wake=()=>{if(D.opt.mute)return;try{AC??=new(window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')AC.resume().catch(()=>{})}catch(e){}};
+const cheer=()=>{if(D.opt.mute)return;wake();if(!AC)return;const p=()=>chime(AC,AC.destination,AC.currentTime+.01);AC.state==='running'?p():AC.resume().then(p).catch(()=>{})};
+for(const t of['touchend','click'])addEventListener(t,wake,{passive:true,capture:true});
+
 /* unseen first, then questions last answered wrong, then the rest */
 const pick=(L,n)=>{const w=q=>{const s=D.st[q.id];return!s?0:s[4]?1:2};return mix(L).sort((a,b)=>w(a)-w(b)).slice(0,n)};
 
@@ -138,6 +146,7 @@ const answer=a=>{const r=D.run;if(!r)return;const id=r.ids[r.i];
  if(id in r.ans)return;
  r.ans[id]=a;mark(id,a===byId[id].a);
  if(r.g==='race'){r.i++;if(r.i>=r.ids.length)return finish();save();return go({v:'play'})}
+ if(a===byId[id].a)cheer(); /* never in the exam or the race: it would give the answer away */
  save();draw();app.querySelector('.fb')?.scrollIntoView({block:'nearest',behavior:'smooth'})};
 const wrongs=r=>r.ids.filter(id=>id in r.ans&&r.ans[id]!==byId[id].a);
 const next=()=>{const r=D.run;if(r.g==='three'&&wrongs(r).length>=3||r.i>=r.ids.length-1)return finish();r.i++;save();go({v:'play'})};
@@ -186,6 +195,7 @@ ${D.run?`<button class="resume" data-go="play">להמשיך: ${G[D.run.g]}${D.ru
 <button class="exam" data-go="setexam">${BALL}<h2>סימולציית מבחן</h2><p>${D.opt.n} שאלות, ${D.opt.min} דקות, תוצאה והסברים בסוף</p></button>
 <div class="games">${c('race','כמה תספיק לפני שהשעון נגמר')}${c('three','ממשיכים עד הטעות השלישית')}${c('swipe','ימינה כן, שמאלה לא')}${c('fix',m?m+' שאלות מחכות לתיקון':'טעויות יופיעו כאן')}</div>
 <div class="links"><button class="btn" data-go="topics">תרגול לפי נושא</button><button class="btn" data-go="list">כל השאלות</button><button class="btn both" data-go="books">חוקה, פירושים ובנק השאלות</button></div>
+<button class="btn sound" data-do="sound" aria-pressed="${!D.opt.mute}">צליל לתשובה נכונה: ${D.opt.mute?'כבוי':'פועל'}</button>
 <p class="fine">השאלות והתשובות מבנק השאלות לעונת 2026/27, בלי שינוי. ההסברים נכתבו בעזרת Claude לפי חוקת FIBA 2026 והפירושים הרשמיים, ואינם מהבנק. ההתקדמות נשמרת במכשיר הזה.</p>`},
 setexam(){const o=(k,L,u)=>`<div class="opts">${L.map(x=>`<button data-opt="${k}:${x}" class="${D.opt[k]===x?'on':''}" aria-pressed="${D.opt[k]===x}">${x}${u}</button>`).join('')}</div>`;
  return top(G.exam)+`<p>עונים על הכול, אפשר לדלג ולחזור, והתשובות נחשפות רק בסוף.</p><h2 class="sec">מספר שאלות</h2>${o('n',[20,30,50,100],'')}<h2 class="sec">זמן</h2>${o('min',[20,30,45,60,90],' דק׳')}<p class="fine">ברירת המחדל, 30 שאלות ב-45 דקות, היא הערכה. כשיידוע מבנה המבחן האמיתי, בוחרים כאן את המספרים.</p><div class="push"><button class="btn go" data-game="exam">שריקת פתיחה</button></div>`},
@@ -287,6 +297,7 @@ app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dis
  else if(d.open)go({v:'read',i:+d.open});
  else if(d.a)answer(+d.a);
  else if(d.i){r.i=+d.i;go({v:'play'})}
+ else if(d.do==='sound'){D.opt.mute=!D.opt.mute;save();draw();cheer()}
  else if(d.do==='next')next();
  else if(d.do==='finish')finish();
  else if(d.do==='prev'){r.i--;go({v:'play'})}
