@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>שריקה</title>
-<meta name="claude:search" content="שריקה: אפליקציית תרגול בעברית למבחן חוקת כדורסל, עם 180 שאלות כן/לא. בוחרים משחקון: סימולציית מבחן, מרוץ נגד השעון, שלוש פסילות, החלקת קלפים, תרגול לפי נושא וחזרה על טעויות. אפשר גם להוסיף את החוקה והפירושים כקובצי PDF ולקרוא ולחפש בהם. עיצוב של אולם כדורסל בלילה עם זרקורים ופרקט כתום. Basketball rules quiz for referees, flashcards, trivia.">
+<meta name="claude:search" content="שריקה: אפליקציית תרגול בעברית למבחן חוקת כדורסל, עם 180 שאלות כן/לא. בוחרים משחקון: סימולציית מבחן, מרוץ נגד השעון, שלוש פסילות, החלקת קלפים, תרגול לפי נושא וחזרה על טעויות. אפשר גם לקרוא ולחפש בחוקת FIBA 2026 ובפירושים. עיצוב של אולם כדורסל בלילה עם זרקורים ופרקט כתום. Basketball rules quiz for referees, flashcards, trivia.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#140d12">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -44,13 +44,13 @@ h1,h2,h3,p{margin:0}h1,h2,h3{font-family:var(--d);font-weight:700;line-height:1}
 .btn.go{background:var(--wood);color:#210f08;font-size:19px}
 .both{grid-column:1/-1}
 .file{background:var(--hall);border-radius:18px;padding:16px 18px;margin-bottom:10px}.file h3{font:700 18px/1.35 'Assistant',Arial,sans-serif;overflow-wrap:anywhere}.file p{font-size:15px;color:var(--soft);margin:2px 0 12px}
-.acts{display:flex;gap:10px}.acts .btn{min-height:48px;padding:10px 14px}.acts .btn:last-child:not(:first-child){flex:0 0 auto;width:auto}
-a.btn{color:inherit;text-decoration:none;display:block}.pick{display:block;cursor:pointer}.pick input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0;margin:0}.pick:focus-within{outline:3px solid var(--light);outline-offset:3px}
+.file .state{margin:10px 0 0}.file .state:empty{display:none}
+.msg a{color:var(--light);font-weight:700}
 .msg{background:#ffe9c922;border-radius:12px;padding:12px 14px;margin:12px 0}
 .read .top h2{font:700 17px/1.25 'Assistant',Arial,sans-serif;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .pno{display:flex;align-items:center;gap:6px;direction:ltr;font-weight:700}.pno input{width:62px;min-height:44px;margin:0;padding:0 6px;text-align:center}
 .find{display:flex;flex-wrap:wrap;gap:8px;position:sticky;top:calc(68px + env(safe-area-inset-top));background:var(--night);padding-bottom:10px;z-index:3;align-items:center}.find input{margin:0;flex:1}.find button{min-width:48px;height:50px;border-radius:14px;background:var(--rail);text-align:center;font-weight:700;padding:0 12px}
-.read .top,.find{margin-inline:-18px;padding-inline:18px}.acts{align-items:center}.acts .good{flex:1;font-weight:600}
+.read .top,.find{margin-inline:-18px;padding-inline:18px}
 #hits{font-size:15px;color:var(--soft)}#hits:empty{display:none}#hits{flex:0 0 100%;line-height:1.35}
 #pages{margin:0 -12px}#pages>div{background:#fff;margin-bottom:10px;border-radius:6px;overflow:hidden;position:relative}#pages canvas{display:block;width:100%;height:100%}#pages mark{position:absolute;background:#e2762b66;border-radius:3px}
 .fine{font-size:14px;color:var(--soft);margin-top:20px}
@@ -123,7 +123,7 @@ const mix=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i
 const pick=(L,n)=>{const w=q=>{const s=D.st[q.id];return!s?0:s[4]?1:2};return mix(L).sort((a,b)=>w(a)-w(b)).slice(0,n)};
 
 let V={v:'home'};
-const go=async v=>{const w=shut();V=v;draw();scrollTo(0,0);if(v.v==='books'){await w;books()}if(v.v==='read')reader()};
+const go=async v=>{const w=shut();V=v;draw();scrollTo(0,0);if(v.v==='books')both();if(v.v==='read'){await w;reader()}};
 const start=(g,list,x={})=>{D.run={g,ids:list.map(q=>q.id),i:0,ans:{},left:0,flags:[],...x};save();go({v:'play'})};
 const begin=(g,t)=>{
  if(g==='exam')start(g,mix(pick(B,D.opt.n)),{left:D.opt.min*60});
@@ -185,20 +185,15 @@ home(){const seen=Object.keys(D.st).length,m=missed().length;let n=0,s=0;for(con
 ${D.run?`<button class="resume" data-go="play">להמשיך: ${G[D.run.g]}${D.run.g==='topic'?', '+T[D.run.t]:''}</button>`:''}
 <button class="exam" data-go="setexam">${BALL}<h2>סימולציית מבחן</h2><p>${D.opt.n} שאלות, ${D.opt.min} דקות, תוצאה והסברים בסוף</p></button>
 <div class="games">${c('race','כמה תספיק לפני שהשעון נגמר')}${c('three','ממשיכים עד הטעות השלישית')}${c('swipe','ימינה כן, שמאלה לא')}${c('fix',m?m+' שאלות מחכות לתיקון':'טעויות יופיעו כאן')}</div>
-<div class="links"><button class="btn" data-go="topics">תרגול לפי נושא</button><button class="btn" data-go="list">כל השאלות</button><button class="btn both" data-go="books">חוקה ופירושים</button></div>
+<div class="links"><button class="btn" data-go="topics">תרגול לפי נושא</button><button class="btn" data-go="list">כל השאלות</button><button class="btn both" data-go="books">חוקה, פירושים ובנק השאלות</button></div>
 <p class="fine">השאלות והתשובות מבנק השאלות לעונת 2026/27, בלי שינוי. ההסברים נכתבו בעזרת Claude לפי חוקת FIBA 2026 והפירושים הרשמיים, ואינם מהבנק. ההתקדמות נשמרת במכשיר הזה.</p>`},
 setexam(){const o=(k,L,u)=>`<div class="opts">${L.map(x=>`<button data-opt="${k}:${x}" class="${D.opt[k]===x?'on':''}" aria-pressed="${D.opt[k]===x}">${x}${u}</button>`).join('')}</div>`;
  return top(G.exam)+`<p>עונים על הכול, אפשר לדלג ולחזור, והתשובות נחשפות רק בסוף.</p><h2 class="sec">מספר שאלות</h2>${o('n',[20,30,50,100],'')}<h2 class="sec">זמן</h2>${o('min',[20,30,45,60,90],' דק׳')}<p class="fine">ברירת המחדל, 30 שאלות ב-45 דקות, היא הערכה. כשיידוע מבנה המבחן האמיתי, בוחרים כאן את המספרים.</p><div class="push"><button class="btn go" data-game="exam">שריקת פתיחה</button></div>`},
 setrace(){return top(G.race)+`<p>שאלה אחרי שאלה, בלי עצירות. התשובות וההסברים מחכים בסוף.</p><h2 class="sec">זמן</h2><div class="opts">${[60,180,300].map(x=>`<button data-opt="race:${x}" class="${D.opt.race===x?'on':''}" aria-pressed="${D.opt.race===x}">${x/60===1?'דקה':x/60+' דקות'}</button>`).join('')}</div><div class="push"><button class="btn go" data-game="race!">להתחיל</button></div>`},
 topics(){return top('תרגול לפי נושא')+`<p>ההסבר מופיע מיד אחרי כל תשובה.</p>${topics(1)}`},
 list(){return top('כל השאלות')+`<input id="find" type="search" placeholder="חיפוש במילה או במספר שאלה" aria-label="חיפוש" value="${esc(V.s||'')}"><div id="res">${found(V.s||'')}</div>`},
-books(){const f=V.f;return top('חוקה ופירושים')+`<p>כאן שומרים את החוקה, הפירושים וכל קובץ PDF אחר, וקוראים אותם גם בלי אינטרנט.</p>
-${V.msg?`<p class="msg" role="status">${esc(V.msg)}</p>`:''}
-<h2 class="sec">הקבצים שלי</h2>${!f?'<p class="fine">טוען…</p>':f.length?f.map(x=>`<div class="file"><h3 dir="auto">${esc(x.name)}</h3><p>${size(x.size)}${x.page>1?` · עצרת בעמוד ${+x.page}`:''}</p><div class="acts"><button class="btn go" data-open="${+x.id}">לפתוח</button><button class="btn" data-del="${+x.id}">${V.del===x.id?'למחוק סופית?':'מחיקה'}</button></div></div>`).join(''):'<p class="fine" style="margin:0 0 12px">עוד לא הוספת קבצים.</p>'}
-<label class="btn pick">הוספת קובץ PDF מהאייפון<input type="file" id="add" accept="application/pdf,.pdf" multiple></label>
-<h2 class="sec">הקבצים הרשמיים של FIBA</h2>${OFF.map((o,i)=>`<div class="file"><h3>${o[0]}</h3><p>${o[1]}</p><div class="acts">${f?.some(x=>x.name===o[0])?'<span class="good">נשמר באפליקציה</span>':`<button class="btn go" data-get="${i}" ${V.busy!==undefined?'disabled':''}>${V.busy===i?'מוריד… <span id="prog"></span>':'להוריד ולשמור'}</button>`}<a class="btn" href="${o[2]}" target="_blank" rel="noopener">לאתר</a></div></div>`).join('')}
-<p class="fine">הקבצים נשמרים רק במכשיר הזה, ואינם מועלים לשום מקום.</p>`},
-read(){return`<div class="read">${top(esc(V.name||''),'books','<span class="pno"><input id="pg" inputmode="numeric" aria-label="מספר עמוד" value="1"><span id="of"></span></span>')}<form class="find" id="ff"><input id="term" type="search" dir="auto" placeholder="חיפוש בקובץ" aria-label="חיפוש בקובץ" enterkeyhint="search"><button type="submit">חיפוש</button><div id="hits" role="status"></div></form><div id="pages" dir="ltr"><p class="fine" dir="rtl" style="padding:0 12px">פותח את הקובץ…</p></div></div>`},
+books(){return top('חוקה ומסמכים')+`<p>פותחים וקוראים, גם בלי אינטרנט.</p><div style="margin-top:16px">${OFF.map((o,i)=>`<div class="file"><h3>${o[0]}</h3><p>${o[1]}</p><button class="btn go" data-open="${i}">לפתוח</button><p class="state" data-s="${i}" role="status">${state(i)}</p></div>`).join('')}</div>`},
+read(){return`<div class="read">${top(OFF[V.i]?.[0]||'','books','<span class="pno"><input id="pg" inputmode="numeric" aria-label="מספר עמוד" value="1"><span id="of"></span></span>')}<form class="find" id="ff"><input id="term" type="search" dir="auto" placeholder="חיפוש בקובץ" aria-label="חיפוש בקובץ" enterkeyhint="search"><button type="submit">חיפוש</button><div id="hits" role="status"></div></form><div id="pages" dir="ltr"><p class="fine" id="wait" dir="rtl" style="padding:0 12px">פותח את הקובץ…</p></div></div>`},
 sheet(){const r=D.run;if(!r)return views.home();const k=r.ids.filter(i=>!(i in r.ans)).length;return top('סיכום לפני הגשה','play',`<span class="clock" id="clock">${mmss(r.left)}</span>`)+`<p>${k?`נשארו ${k} שאלות בלי תשובה.`:'ענית על כל השאלות.'} אפשר לחזור לכל שאלה.</p><div class="dots">${r.ids.map((id,i)=>`<button data-i="${i}" class="${id in r.ans?'a':''} ${r.flags.includes(id)?'m':''}" aria-label="שאלה ${i+1}">${i+1}</button>`).join('')}</div><div class="push"><button class="btn go" data-do="finish">להגיש את המבחן</button></div>`},
 play(){const r=D.run;if(!r)return views.home();if(!r.ids.length)return top(G[r.g])+`<div class="empty"><h2>הכול נקי</h2><p>אין כרגע טעויות לתיקון. שאלה שתטעה בה תופיע כאן, ותצא אחרי שתי תשובות נכונות ברצף.</p></div>`;
  const id=r.ids[r.i],q=byId[id],a=r.ans[id],shown=!quiet(r.g)&&a!==undefined,ok=a===q.a,w=wrongs(r).length;
@@ -216,24 +211,30 @@ end(){const r=V.r,done=r.ids.filter(i=>i in r.ans),bad=wrongs(r),good=done.lengt
 <h2 class="sec">לפי נושא</h2>${Object.entries(by).sort((a,b)=>a[1][0]/a[1][1]-b[1][0]/b[1][1]).map(([t,x])=>`<div class="row"><span>${T[t]}<small>${x[0]} מתוך ${x[1]}</small></span><div class="bar"><i style="width:${pct(...x)}%"></i></div></div>`).join('')}
 ${bad.length+skip.length?`<h2 class="sec">מה לחזור עליו</h2>${review([...bad,...skip],r)}`:tot?'<p class="score">בלי טעויות בסיבוב הזה.</p>':''}`}
 };
-/* files the person adds: kept in this browser's IndexedDB, never sent anywhere */
-const OFF=[['חוקת FIBA 2026','באנגלית, בתוקף מ-1 באוקטובר 2026','https://assets.fiba.basketball/image/upload/documents-corporate-fiba-official-rules-2026-v1-1.pdf'],['פירושים רשמיים FIBA 2026','באנגלית, גרסה 1.0','https://assets.fiba.basketball/image/upload/documents-corporate-fiba-official-rules-2026-interpretations-v1-0.pdf']];
+/* FIBA's own PDFs: fetched once from FIBA in the background, then kept in this browser's IndexedDB */
+const OFF=[['חוקת FIBA 2026','באנגלית, בתוקף מ-1 באוקטובר 2026','https://assets.fiba.basketball/image/upload/documents-corporate-fiba-official-rules-2026-v1-1.pdf'],['פירושים רשמיים FIBA 2026','באנגלית, גרסה 1.0','https://assets.fiba.basketball/image/upload/documents-corporate-fiba-official-rules-2026-interpretations-v1-0.pdf'],['בנק השאלות 2026/27','הבנק המלא בעברית, עם טבלת התשובות בסוף','bank.pdf']];
 const size=n=>n>1e6?(n/1e6).toFixed(1)+' מ״ב':Math.ceil(n/1e3)+' ק״ב';
 let idb;const open=()=>idb??=new Promise((ok,no)=>{const q=indexedDB.open('shrika-files',1);q.onupgradeneeded=()=>{q.result.createObjectStore('meta',{keyPath:'id',autoIncrement:true});q.result.createObjectStore('data')};q.onsuccess=()=>ok(q.result);q.onerror=()=>{idb=null;no(q.error)}});
 const tx=async(mode,f)=>{const d=await open();return new Promise((ok,no)=>{const t=d.transaction(['meta','data'],mode);let r;f(t.objectStore('meta'),t.objectStore('data'),x=>r=x);t.oncomplete=()=>ok(r);t.onerror=t.onabort=()=>no(t.error)})};
-const files=()=>tx('readonly',(m,d,set)=>m.getAll().onsuccess=e=>set(e.target.result));
-const put=(name,buf)=>tx('readwrite',(m,d)=>m.add({name,size:buf.byteLength,page:1}).onsuccess=e=>d.put(buf,e.target.result));
+const have=[0,0,0],prog=[0,0,0],bad=[0,0,0],job=[];
+const state=i=>have[i]?'':bad[i]?'עוד לא ירד לטלפון. צריך חיבור לאינטרנט.':'יורד לטלפון ברקע'+(prog[i]?', '+size(prog[i]):'')+'…';
+const tell=i=>{const e=app.querySelector(`[data-s="${i}"]`);if(e)e.textContent=state(i);const w=document.getElementById('wait');if(w&&V.i===i)w.textContent=prog[i]?'מוריד בפעם הראשונה, '+size(prog[i])+'…':'פותח את הקובץ…'};
 const isPdf=b=>new TextDecoder('latin1').decode(b.slice(0,1024)).includes('%PDF-');
-const books=async msg=>{const v=V;if(v.v!=='books')return;v.msg=msg||'';try{v.f=await files()}catch(e){v.f=[];v.msg='הדפדפן לא מאפשר לשמור קבצים כאן. אם פתחת בגלישה פרטית, כדאי לעבור לחלון רגיל.'}if(V===v)draw()};
-const add=async L=>{let n=0,bad=[];for(const f of L){try{const b=await f.arrayBuffer();if(!isPdf(b)){bad.push(f.name+' אינו קובץ PDF');continue}await put(f.name.replace(/\.pdf$/i,''),b);n++}catch(e){bad.push(f.name+' לא נשמר. ייתכן שאין מספיק מקום פנוי')}}
- navigator.storage?.persist?.().catch(()=>{});books([n?n===1?'הקובץ נשמר.':n+' קבצים נשמרו.':'',...bad].filter(Boolean).join(' '))};
-const get=async i=>{const v=V;v.busy=i;v.msg='';draw();let msg='הקובץ נשמר.';try{const r=await fetch(OFF[i][2]);if(!r.ok)throw 0;const rd=r.body.getReader(),P=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;P.push(value);n+=value.length;const e=document.getElementById('prog');if(e)e.textContent=size(n)}const b=await new Blob(P).arrayBuffer();if(!isPdf(b))throw 0;await put(OFF[i][0],b);navigator.storage?.persist?.().catch(()=>{})}catch(e){msg='ההורדה לא הצליחה. אפשר לפתוח את הקובץ באתר, לשמור אותו בקבצים ולהוסיף מכאן.'}
- delete v.busy;books(msg)};
+const saved=i=>tx('readonly',(m,d,set)=>m.getAll().onsuccess=e=>{const x=e.target.result.find(x=>x.name===OFF[i][0]&&(x.url||OFF[i][2])===OFF[i][2]);if(x)d.get(x.id).onsuccess=q=>q.target.result&&set({m:x,b:q.target.result})});
+const pull=async i=>{let x=await saved(i).catch(()=>null);if(!x){
+ const r=await fetch(OFF[i][2]);if(!r.ok)throw 0;const rd=r.body.getReader(),P=[];for(let t=0;;){const{done,value}=await rd.read();if(done)break;P.push(value);prog[i]+=value.length;if(Date.now()-t>200){t=Date.now();tell(i)}}
+ const b=await new Blob(P).arrayBuffer();if(!isPdf(b))throw 0;x={m:{page:1},b};
+ try{await tx('readwrite',(m,d)=>m.getAll().onsuccess=e=>{for(const o of e.target.result)if(o.name===OFF[i][0]){m.delete(o.id);d.delete(o.id)}m.add({name:OFF[i][0],url:OFF[i][2],page:1}).onsuccess=e=>{x.m.id=e.target.result;d.put(b,x.m.id)}});navigator.storage?.persist?.().catch(()=>{})}catch(e){return x}}
+ have[i]=1;tell(i);return x};
+const ensure=i=>job[i]??=(bad[i]=prog[i]=0,pull(i).catch(e=>{bad[i]=1;tell(i);throw e}).finally(()=>job[i]=null));
+const both=async()=>{for(const i of[2,0,1])if(!have[i])await ensure(i).catch(()=>{})};
+setTimeout(both,1500);addEventListener('online',both);
 
 let R=null;
-const shut=()=>{if(!R)return;R.io?.disconnect();R.doc?.destroy();const{id,cur}=R;R=null;return tx('readwrite',m=>m.get(id).onsuccess=e=>{const x=e.target.result;if(x&&x.page!==cur){x.page=cur;m.put(x)}}).catch(()=>{})};
-const reader=async()=>{const me=R={id:V.id,cur:1,q:null},box=document.getElementById('pages');
- try{const[lib,rec]=await Promise.all([import('./lib/pdf.min.mjs'),tx('readonly',(m,d,set)=>{const o={};m.get(me.id).onsuccess=e=>o.m=e.target.result;d.get(me.id).onsuccess=e=>{o.b=e.target.result;set(o)}})]);
+const shut=()=>{if(!R)return;R.io?.disconnect();R.doc?.destroy();const{id,cur}=R;R=null;return id&&tx('readwrite',m=>m.get(id).onsuccess=e=>{const x=e.target.result;if(x&&x.page!==cur){x.page=cur;m.put(x)}}).catch(()=>{})};
+const reader=async()=>{const i=V.i,me=R={cur:1,q:null},box=document.getElementById('pages');
+ try{const[lib,rec]=await Promise.all([import('./lib/pdf.min.mjs'),ensure(i)]);
+ if(R!==me)return;me.id=rec.m.id;me.cur=rec.m.page||1;
  lib.GlobalWorkerOptions.workerSrc='./lib/pdf.worker.min.mjs';
  const doc=await lib.getDocument({data:new Uint8Array(rec.b)}).promise;if(R!==me)return doc.destroy();me.doc=doc;
  const v1=(await doc.getPage(1)).getViewport({scale:1}),n=doc.numPages;document.getElementById('of').textContent='/ '+n;
@@ -241,19 +242,23 @@ const reader=async()=>{const me=R={id:V.id,cur:1,q:null},box=document.getElement
  const paint=async el=>{if(el.job)return;el.job=1;const pg=await doc.getPage(+el.dataset.p);if(!el.job)return;const b=pg.getViewport({scale:1}),w=el.clientWidth||360,vp=pg.getViewport({scale:Math.min(w*Math.min(3,devicePixelRatio*1.5),1800)/b.width});el.style.aspectRatio=b.width+'/'+b.height;const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;el.task=pg.render({canvasContext:c.getContext('2d'),viewport:vp});try{await el.task.promise}catch(e){return}if(el.job){el.querySelector('canvas')?.remove();el.prepend(c);marks(el)}};
  const drop=el=>{el.job=0;el.task?.cancel();const c=el.querySelector('canvas');if(c){c.width=0;c.remove()}};
  me.io=new IntersectionObserver(E=>E.forEach(e=>e.isIntersecting?paint(e.target).catch(()=>{}):drop(e.target)),{rootMargin:'120% 0px'});for(const el of box.children)me.io.observe(el);
- if(rec.m.page>1)jump(rec.m.page);
- }catch(e){if(R===me)box.innerHTML='<p class="msg" dir="rtl">לא הצלחתי לפתוח את הקובץ. ייתכן שהוא פגום או מוגן בסיסמה.</p>'}};
+ if(rec.m.page>1){document.getElementById('pg').value=rec.m.page;jump(rec.m.page)}
+ }catch(e){if(R===me)box.innerHTML=`<p class="msg" dir="rtl">הקובץ עוד לא נשמר בטלפון. כדאי לבדוק את החיבור לאינטרנט ולנסות שוב, או <a href="${OFF[i][2]}" target="_blank" rel="noopener">לפתוח את הקובץ ישירות</a>.</p>`}};
 const off=()=>(document.querySelector('.find')?.getBoundingClientRect().bottom||120)+6;
 const jump=(p,y=0)=>{const el=document.querySelector(`#pages [data-p="${p}"]`);if(el)scrollTo(0,scrollY+el.getBoundingClientRect().top+y*el.clientHeight-off())};
-const marks=async el=>{el.querySelectorAll('mark').forEach(m=>m.remove());const h=R?.hits?.filter(x=>x.p===+el.dataset.p);h?.forEach(x=>{const m=document.createElement('mark');m.style.cssText=`left:${x.x*100}%;top:${x.y*100}%;width:${x.w*100}%;height:${x.h*100}%`;el.append(m)})};
-const search=async t=>{const me=R,out=document.getElementById('hits');t=t.trim().toLowerCase();if(!me?.doc)return;if(t&&t===me.q&&me.hits?.length){me.k=(me.k+1)%me.hits.length}else{me.q=t;me.hits=[];me.k=0;if(t){out.textContent='מחפש…';me.txt??=[];for(let p=1;p<=me.doc.numPages;p++){let c=me.txt[p];if(!c){const pg=await me.doc.getPage(p),v=pg.getViewport({scale:1}),tc=await pg.getTextContent();if(R!==me)return;let s='',at=[];for(const i of tc.items){if(!i.str&&!i.hasEOL)continue;at.push([s.length,i]);s+=i.str;if(i.hasEOL&&!s.endsWith(' '))s+=' '}c=me.txt[p]={s:s.toLowerCase(),at,v}}
-   if(me.q!==t)return;for(let i=-1;(i=c.s.indexOf(t,i+1))>=0;){let a=c.at[0];for(const b of c.at)if(b[0]<=i)a=b;else break;const it=a[1],L=it.str.length||1,h=Math.abs(it.transform[3])||it.height||10,o=Math.min(1,(i-a[0])/L),w=Math.min(1-o,t.length/L),[x,y]=c.v.convertToViewportPoint(it.transform[4],it.transform[5]);me.hits.push({p,x:(x+(it.dir==='rtl'?1-o-w:o)*it.width)/c.v.width,y:(y-h)/c.v.height,w:w*it.width/c.v.width,h:h*1.25/c.v.height})}}}
+const marks=async el=>{el.querySelectorAll('mark').forEach(m=>m.remove());const h=R?.hits?.filter(x=>x.p===+el.dataset.p);h?.flatMap(x=>x.seg).forEach(x=>{const m=document.createElement('mark');m.style.cssText=`left:${x.x*100}%;top:${x.y*100}%;width:${x.w*100}%;height:${x.h*100}%`;el.append(m)})};
+const HEB=/[\u0590-\u05ff]/;
+/* text runs grouped into printed lines, each in reading order */
+const lines=I=>{const O=[];let y=null,L;for(const i of I){if(!i.str.trim())continue;const Y=i.transform[5],h=Math.abs(i.transform[3])||10;if(y===null||Math.abs(Y-y)>h*.4)O.push(L=[]);y=Y;L.push(i)}
+ for(const L of O){const d=L.some(i=>HEB.test(i.str))?-1:1;L.sort((a,b)=>d*(a.transform[4]-b.transform[4]))}return O};
+const search=async t=>{const me=R,out=document.getElementById('hits');t=t.trim().toLowerCase().replace(/\s+/g,' ');if(!me?.doc)return;if(t&&t===me.q&&me.hits?.length){me.k=(me.k+1)%me.hits.length}else{me.q=t;me.hits=[];me.k=0;if(t){out.textContent='מחפש…';me.txt??=[];for(let p=1;p<=me.doc.numPages;p++){let c=me.txt[p];if(!c){const pg=await me.doc.getPage(p),v=pg.getViewport({scale:1}),tc=await pg.getTextContent();if(R!==me)return;let s='',at=[];for(const L of lines(tc.items)){let q=null;for(const i of L){const X=i.transform[4],gap=!q||/\s$/.test(q.str)||/^\s/.test(i.str)||Math.max(X-q.transform[4]-q.width,q.transform[4]-X-i.width)>(Math.abs(i.transform[3])||10)*.12;if(gap&&s&&!s.endsWith(' '))s+=' ';at.push([s.length,i]);s+=i.str.trim();q=i}}c=me.txt[p]={s:s.toLowerCase(),at,v}}
+   if(me.q!==t)return;for(let i=-1;(i=c.s.indexOf(t,i+1))>=0;){const seg=[];for(const[b,it]of c.at){const L=it.str.trim().length,f=Math.max(i,b)-b,g=Math.min(i+t.length,b+L)-b;if(g<=f)continue;const h=Math.abs(it.transform[3])||it.height||10,o=f/L,w=(g-f)/L,[x,y]=c.v.convertToViewportPoint(it.transform[4],it.transform[5]);seg.push({p,x:(x+(HEB.test(it.str)?1-o-w:o)*it.width)/c.v.width,y:(y-h)/c.v.height,w:w*it.width/c.v.width,h:h*1.25/c.v.height})}if(seg.length)me.hits.push({p,y:seg[0].y,seg})}}}
   document.querySelectorAll('#pages>div').forEach(marks)}
  const x=me.hits[me.k];out.textContent=!t?'':x?`תוצאה ${me.k+1} מתוך ${me.hits.length}, עמוד ${x.p}. לחיצה נוספת מעבירה לבאה.`:'לא נמצאו תוצאות.';if(x)jump(x.p,Math.max(0,x.y-.05))};
 addEventListener('scroll',()=>{if(!R?.doc)return;const y=off()+40;for(const el of document.getElementById('pages').children){if(el.getBoundingClientRect().bottom>y){const p=+el.dataset.p;if(p!==R.cur){R.cur=p;const i=document.getElementById('pg');if(document.activeElement!==i)i.value=p}break}}},{passive:true});
-app.addEventListener('change',e=>{if(e.target.id==='add'&&e.target.files.length)add([...e.target.files]);if(e.target.id==='pg'){const p=Math.min(R?.doc?.numPages||1,Math.max(1,parseInt(e.target.value)||1));e.target.value=p;e.target.blur();jump(p)}});
+app.addEventListener('change',e=>{if(e.target.id==='pg'){const p=Math.min(R?.doc?.numPages||1,Math.max(1,parseInt(e.target.value)||1));e.target.value=p;e.target.blur();jump(p)}});
 app.addEventListener('submit',e=>{e.preventDefault();const t=document.getElementById('term');t.blur();search(t.value)});
-addEventListener('visibilitychange',()=>{if(document.hidden&&R){const{id,cur}=R;tx('readwrite',m=>m.get(id).onsuccess=e=>{const x=e.target.result;if(x){x.page=cur;m.put(x)}}).catch(()=>{})}});
+addEventListener('visibilitychange',()=>{if(!document.hidden)return both();if(R?.id){const{id,cur}=R;tx('readwrite',m=>m.get(id).onsuccess=e=>{const x=e.target.result;if(x){x.page=cur;m.put(x)}}).catch(()=>{})}});
 
 const found=s=>{s=s.trim();const L=B.filter(q=>!s||String(q.id)===s||q.q.includes(s)||T[q.t].includes(s));return L.length?review(L.map(q=>q.id)):'<p class="empty">לא נמצאו שאלות.</p>'};
 const draw=()=>{if((V.v==='play'||V.v==='sheet')&&!D.run)V={v:'home'};app.innerHTML=views[V.v]();if(D.run?.g==='swipe'&&V.v==='play')drag()};
@@ -270,9 +275,7 @@ app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dis
  else if(d.topic)begin('topic',d.topic);
  else if(d.again){const[g,t]=d.again.split(':');begin(g,t)}
  else if(d.opt){const[k,x]=d.opt.split(':');D.opt[k]=+x;save();draw()}
- else if(d.open){const x=V.f.find(x=>x.id===+d.open);go({v:'read',id:x.id,name:x.name})}
- else if(d.del){const id=+d.del;if(V.del===id)tx('readwrite',(m,s)=>{m.delete(id);s.delete(id)}).then(()=>{V.del=0;books('הקובץ נמחק.')});else{V.del=id;draw()}}
- else if(d.get)get(+d.get);
+ else if(d.open)go({v:'read',i:+d.open});
  else if(d.a)answer(+d.a);
  else if(d.i){r.i=+d.i;go({v:'play'})}
  else if(d.do==='next')next();
@@ -285,7 +288,7 @@ app.addEventListener('input',e=>{if(e.target.id==='find'){V.s=e.target.value;doc
 addEventListener('keydown',e=>{if(V.v!=='play'||e.target.closest('input'))return;if(e.key==='ArrowRight')answer(1);if(e.key==='ArrowLeft')answer(0)});
 
 const hot=window.claude?.hot;
-const boot=d=>{if(d?.V&&views[d.V.v])V=d.V.v==='read'||d.V.v==='books'?{v:'books'}:d.V;if(d?.run!==undefined)D.run=d.run;draw();if(V.v==='books')books()};
+const boot=d=>{if(d?.V&&views[d.V.v])V=d.V.v==='read'?{v:'books'}:d.V;if(d?.run!==undefined)D.run=d.run;draw()};
 hot?.snapshot?.(()=>({V,run:D.run}));
 hot?.ready?hot.ready(boot):boot(hot?.data);
 
