@@ -23,7 +23,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid
 h1,h2,h3,p{margin:0}h1,h2,h3{font-family:var(--d);font-weight:700;line-height:1}
 #app{min-height:100%;max-width:620px;margin:auto;padding:0 18px calc(28px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
 .hero{position:relative;margin:0 -18px;height:min(47vh,400px);min-height:310px;overflow:hidden}
-.hero svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.hero>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .hero div{position:absolute;inset-inline:18px;top:calc(16px + env(safe-area-inset-top))}
 .hero h1{font-size:76px;line-height:.85}
 .hero p{font-size:17px;color:var(--light)}
@@ -42,7 +42,7 @@ h1,h2,h3,p{margin:0}h1,h2,h3{font-family:var(--d);font-weight:700;line-height:1}
 .links{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
 .btn{min-height:54px;border-radius:16px;padding:12px 18px;font-weight:700;text-align:center;background:var(--rail);width:100%}
 .btn.go{background:var(--wood);color:#210f08;font-size:19px}
-.both{grid-column:1/-1}.sound{margin-top:12px;background:none;box-shadow:inset 0 0 0 2px var(--rail)}
+.both{grid-column:1/-1}.hero .ic{position:absolute;left:18px;top:calc(16px + env(safe-area-inset-top));background:#140d12cc}.ic[aria-pressed=true]{color:var(--soft)}
 .file{background:var(--hall);border-radius:18px;padding:16px 18px;margin-bottom:10px}.file h3{font:700 18px/1.35 'Assistant',Arial,sans-serif;overflow-wrap:anywhere}.file p{font-size:15px;color:var(--soft);margin:2px 0 12px}
 .file .state{margin:10px 0 0}.file .state:empty{display:none}
 .msg a{color:var(--light);font-weight:700}
@@ -108,7 +108,7 @@ three:'<rect x="4" y="9" width="9" height="22" rx="2"/><rect x="16" y="9" width=
 swipe:'<rect x="12" y="7" width="18" height="26" rx="4" transform="rotate(9 21 20)"/><path d="M8 11 4 31"/>',
 topic:'<path d="M5 6h30v28H5zM5 20h30M20 6v28"/><circle cx="20" cy="20" r="5"/>',
 fix:'<path d="M9 14a14 14 0 1 1-2 10M9 5v9h9"/>',
-back:'<path d="M9 5l7 7-7 7"/>',x:'<path d="M5 5l14 14M19 5 5 19"/>'};
+back:'<path d="M9 5l7 7-7 7"/>',on:'<path d="M4 9.5v5h3.5L12 19V5L7.5 9.5zM15.5 9a4.2 4.2 0 0 1 0 6M18 6.3a8 8 0 0 1 0 11.4"/>',off:'<path d="M4 9.5v5h3.5L12 19V5L7.5 9.5zM16 9.5l5 5M21 9.5l-5 5"/>'};
 const ico=(n,s=40)=>`<svg viewBox="0 0 ${s} ${s}" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
 
 /* saved progress: st[id]=[seen,right,lastRight,rightInRowSinceMiss,missed,time] */
@@ -123,8 +123,11 @@ const mix=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i
 const chime=(A,out,t)=>{const len=A.sampleRate*.26|0,b=A.createBuffer(1,len,A.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/len)**2;
  const n=A.createBufferSource(),f=A.createBiquadFilter(),g=A.createGain();n.buffer=b;f.type='bandpass';f.Q.value=.9;f.frequency.setValueAtTime(5200,t);f.frequency.exponentialRampToValueAtTime(1500,t+.24);g.gain.value=.3;n.connect(f).connect(g).connect(out);n.start(t);
  for(const[at,hz,v]of[[.09,659.26,.24],[.19,987.77,.26]])for(const[m,k,dur]of[[1,1,.75],[2,.22,.4],[3,.07,.22]]){const o=A.createOscillator(),e=A.createGain(),s=t+at;o.frequency.value=hz*m;e.gain.setValueAtTime(0,s);e.gain.linearRampToValueAtTime(v*k,s+.008);e.gain.exponentialRampToValueAtTime(.0001,s+dur);o.connect(e).connect(out);o.start(s);o.stop(s+dur+.02)}};
+/* a wrong answer: ball off the rim, a dull clank and two sagging, slightly sour notes */
+const clank=(A,out,t)=>{const f=A.createBiquadFilter();f.type='lowpass';f.frequency.value=1100;f.connect(out);
+ for(const[at,hz,to,v,dur,type]of[[0,415,390,.16,.09,'square'],[.07,311,294,.2,.24,'sawtooth'],[.07,329,309,.09,.24,'sawtooth'],[.25,233,185,.24,.42,'sawtooth'],[.25,247,194,.1,.42,'sawtooth']]){const o=A.createOscillator(),e=A.createGain(),s=t+at;o.type=type;o.frequency.setValueAtTime(hz,s);o.frequency.exponentialRampToValueAtTime(to,s+dur);e.gain.setValueAtTime(0,s);e.gain.linearRampToValueAtTime(v*1.7,s+.012);e.gain.exponentialRampToValueAtTime(.0001,s+dur);o.connect(e).connect(f);o.start(s);o.stop(s+dur+.02)}};
 let AC=null;const wake=()=>{if(D.opt.mute)return;try{AC??=new(window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')AC.resume().catch(()=>{})}catch(e){}};
-const cheer=()=>{if(D.opt.mute)return;wake();if(!AC)return;const p=()=>chime(AC,AC.destination,AC.currentTime+.01);AC.state==='running'?p():AC.resume().then(p).catch(()=>{})};
+const play=snd=>{if(D.opt.mute)return;wake();if(!AC)return;const p=()=>snd(AC,AC.destination,AC.currentTime+.01);AC.state==='running'?p():AC.resume().then(p).catch(()=>{})};
 for(const t of['touchend','click'])addEventListener(t,wake,{passive:true,capture:true});
 
 /* unseen first, then questions last answered wrong, then the rest */
@@ -146,7 +149,7 @@ const answer=a=>{const r=D.run;if(!r)return;const id=r.ids[r.i];
  if(id in r.ans)return;
  r.ans[id]=a;mark(id,a===byId[id].a);
  if(r.g==='race'){r.i++;if(r.i>=r.ids.length)return finish();save();return go({v:'play'})}
- if(a===byId[id].a)cheer(); /* never in the exam or the race: it would give the answer away */
+ play(a===byId[id].a?chime:clank); /* never in the exam or the race: it would give the answer away */
  save();draw();app.querySelector('.fb')?.scrollIntoView({block:'nearest',behavior:'smooth'})};
 const wrongs=r=>r.ids.filter(id=>id in r.ans&&r.ans[id]!==byId[id].a);
 const next=()=>{const r=D.run;if(r.g==='three'&&wrongs(r).length>=3||r.i>=r.ids.length-1)return finish();r.i++;save();go({v:'play'})};
@@ -160,6 +163,7 @@ setInterval(()=>{const n=performance.now(),d=Math.min(1.5,(n-last)/1000);last=n;
  if(r.left<=0)finish();else if((r.left|0)%5===0)try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}},250);
 
 const explain=q=>`<p>${esc(q.e)}</p>${q.r?`<em>${esc(q.r)}</em>`:''}${q.tmp?'<em>הסבר זמני שאינו מהבנק, עד שיוכן הסבר לפי חוקת FIBA 2026.</em>':''}${q.f?`<div class="flag">שים לב: ${esc(q.f)}</div>`:''}`;
+const snd=()=>`<button class="ic" data-do="sound" aria-pressed="${!!D.opt.mute}" aria-label="השתקת צלילים">${ico(D.opt.mute?'off':'on',24)}</button>`;
 const top=(t,b='home',x='')=>`<header class="top"><button class="ic" data-go="${b}" aria-label="חזרה">${ico('back',24)}</button><h2>${t}</h2>${x}</header>`;
 const review=(ids,r)=>ids.map(id=>{const q=byId[id],a=r?.ans[id];return`<details class="rev"><summary><small><span>שאלה ${id}</span><span>${T[q.t]}</span></small>${esc(q.q)}</summary><strong class="good">התשובה: ${yn(q.a)}${r?a===undefined?' · לא ענית':` · ענית ${yn(a)}`:''}</strong>${explain(q)}</details>`}).join('');
 const topics=btn=>Object.keys(T).map(t=>{const L=B.filter(q=>q.t===t);let s=0,n=0,k=0;for(const q of L){const x=D.st[q.id];if(x){k++;n+=x[0];s+=x[1]}}
@@ -189,13 +193,12 @@ const BALL='<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50
 const views={
 home(){const seen=Object.keys(D.st).length,m=missed().length;let n=0,s=0;for(const x of Object.values(D.st)){n+=x[0];s+=x[1]}
  const c=(g,p)=>`<button data-game="${g}">${ico(g)}<h3>${G[g]}</h3><p>${p}</p></button>`;
- return`<section class="hero">${HERO}<div><h1>שריקה</h1><p>מתכוננים למבחן החוקה</p></div></section>
+ return`<section class="hero">${HERO}<div><h1>שריקה</h1><p>מתכוננים למבחן החוקה</p></div>${snd()}</section>
 <div class="seen"><b>${seen}/180</b><span>שאלות שכבר פגשת${n?` · ${pct(s,n)}% הצלחה`:''}<div class="bar"><i style="width:${seen/1.8}%"></i></div></span></div>
 ${D.run?`<button class="resume" data-go="play">להמשיך: ${G[D.run.g]}${D.run.g==='topic'?', '+T[D.run.t]:''}</button>`:''}
 <button class="exam" data-go="setexam">${BALL}<h2>סימולציית מבחן</h2><p>${D.opt.n} שאלות, ${D.opt.min} דקות, תוצאה והסברים בסוף</p></button>
 <div class="games">${c('race','כמה תספיק לפני שהשעון נגמר')}${c('three','ממשיכים עד הטעות השלישית')}${c('swipe','ימינה כן, שמאלה לא')}${c('fix',m?m+' שאלות מחכות לתיקון':'טעויות יופיעו כאן')}</div>
 <div class="links"><button class="btn" data-go="topics">תרגול לפי נושא</button><button class="btn" data-go="list">כל השאלות</button><button class="btn both" data-go="books">חוקה, פירושים ובנק השאלות</button></div>
-<button class="btn sound" data-do="sound" aria-pressed="${!D.opt.mute}">צליל לתשובה נכונה: ${D.opt.mute?'כבוי':'פועל'}</button>
 <p class="fine">השאלות והתשובות מבנק השאלות לעונת 2026/27, בלי שינוי. ההסברים נכתבו בעזרת Claude לפי חוקת FIBA 2026 והפירושים הרשמיים, ואינם מהבנק. ההתקדמות נשמרת במכשיר הזה.</p>`},
 setexam(){const o=(k,L,u)=>`<div class="opts">${L.map(x=>`<button data-opt="${k}:${x}" class="${D.opt[k]===x?'on':''}" aria-pressed="${D.opt[k]===x}">${x}${u}</button>`).join('')}</div>`;
  return top(G.exam)+`<p>עונים על הכול, אפשר לדלג ולחזור, והתשובות נחשפות רק בסוף.</p><h2 class="sec">מספר שאלות</h2>${o('n',[20,30,50,100],'')}<h2 class="sec">זמן</h2>${o('min',[20,30,45,60,90],' דק׳')}<p class="fine">ברירת המחדל, 30 שאלות ב-45 דקות, היא הערכה. כשיידוע מבנה המבחן האמיתי, בוחרים כאן את המספרים.</p><div class="push"><button class="btn go" data-game="exam">שריקת פתיחה</button></div>`},
@@ -207,7 +210,7 @@ read(){return`<div class="read">${top(OFF[V.i]?.[0]||'','books','<span class="pn
 sheet(){const r=D.run;if(!r)return views.home();const k=r.ids.filter(i=>!(i in r.ans)).length;return top('סיכום לפני הגשה','play',`<span class="clock" id="clock">${mmss(r.left)}</span>`)+`<p>${k?`נשארו ${k} שאלות בלי תשובה.`:'ענית על כל השאלות.'} אפשר לחזור לכל שאלה.</p><div class="dots">${r.ids.map((id,i)=>`<button data-i="${i}" class="${id in r.ans?'a':''} ${r.flags.includes(id)?'m':''}" aria-label="שאלה ${i+1}">${i+1}</button>`).join('')}</div><div class="push"><button class="btn go" data-do="finish">להגיש את המבחן</button></div>`},
 play(){const r=D.run;if(!r)return views.home();if(!r.ids.length)return top(G[r.g])+`<div class="empty"><h2>הכול נקי</h2><p>אין כרגע טעויות לתיקון. שאלה שתטעה בה תופיע כאן, ותצא אחרי שתי תשובות נכונות ברצף.</p></div>`;
  const id=r.ids[r.i],q=byId[id],a=r.ans[id],shown=!quiet(r.g)&&a!==undefined,ok=a===q.a,w=wrongs(r).length;
- const side=quiet(r.g)?`<span class="clock" id="clock">${mmss(r.left)}</span>`:r.g==='three'?`<span class="lives" role="img" aria-label="${w} מתוך 3 פסילות">${[0,1,2].map(i=>`<i class="${i<w?'':'off'}"></i>`).join('')}</span>`:'';
+ const side=quiet(r.g)?`<span class="clock" id="clock">${mmss(r.left)}</span>`:r.g==='three'?`<span class="lives" role="img" aria-label="${w} מתוך 3 פסילות">${[0,1,2].map(i=>`<i class="${i<w?'':'off'}"></i>`).join('')}</span>${snd()}`:snd();
  const num=r.g==='exam'||r.g==='topic'||r.g==='fix'?`${r.i+1} מתוך ${r.ids.length}`:`שאלה ${r.i+1}`;
  return`<div class="play ${r.g==='swipe'&&!shown?'swipe':''}">${top(r.g==='topic'?T[r.t]:G[r.g],'home',side)}
 <div class="stage"><div class="wrap">${r.g==='swipe'&&!shown?'<div class="under"></div>':''}<article class="q ${q.q.length>330?'long':''}"><small><span>${num}</span><span>${T[q.t]}</span></small><p>${esc(q.q)}</p>${r.g==='swipe'?'<span class="stamp y">כן</span><span class="stamp n">לא</span>':''}</article></div>
@@ -297,7 +300,7 @@ app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dis
  else if(d.open)go({v:'read',i:+d.open});
  else if(d.a)answer(+d.a);
  else if(d.i){r.i=+d.i;go({v:'play'})}
- else if(d.do==='sound'){D.opt.mute=!D.opt.mute;save();draw();cheer()}
+ else if(d.do==='sound'){D.opt.mute=!D.opt.mute;save();draw();play(chime)}
  else if(d.do==='next')next();
  else if(d.do==='finish')finish();
  else if(d.do==='prev'){r.i--;go({v:'play'})}
